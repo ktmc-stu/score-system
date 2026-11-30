@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Display | Score System 計分系統</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Arial, "Noto Sans TC", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(62, 107, 255, 0.22), transparent 30%),
+        radial-gradient(circle at top right, rgba(0, 168, 107, 0.18), transparent 28%),
+        #0d1526;
+      color: #ffffff;
+      min-height: 100vh;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar h1 {
+      font-size: 1.4rem;
+    }
+
+    .topbar p {
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .actions button,
+    .actions a {
+      text-decoration: none;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(1500px, calc(100% - 32px));
+      margin: 24px auto 48px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .leader-card {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background:
+        linear-gradient(
+          135deg,
+          rgba(255, 215, 0, 0.16),
+          rgba(255, 255, 255, 0.05)
+        );
+      border-radius: 30px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.22);
+    }
+
+    .leader-label {
+      font-size: 1rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.74);
+      margin-bottom: 12px;
+    }
+
+    .leader-name {
+      font-size: clamp(2rem, 5vw, 4rem);
+      font-weight: 950;
+      line-height: 1.2;
+      margin-bottom: 12px;
+      word-break: break-word;
+    }
+
+    .leader-score {
+      display: inline-block;
+      min-width: 150px;
+      padding: 12px 26px;
+      border-radius: 24px;
+      background: #ffd700;
+      color: #202500;
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 950;
+      box-shadow: 0 12px 30px rgba(255, 215, 0, 0.2);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .team {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 24px;
+      padding: 20px;
+      min-height: 150px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s ease;
+    }
+
+    .team.leader {
+      border: 2px solid rgba(255, 215, 0, 0.72);
+      background:
+        linear-gradient(
+          180deg,
+          rgba(255, 215, 0, 0.14),
+          rgba(255, 255, 255, 0.05)
+        );
+      box-shadow: 0 12px 34px rgba(255, 215, 0, 0.1);
+    }
+
+    .team-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .team-score {
+      font-size: 2.3rem;
+      font-weight: 950;
+      letter-spacing: 0.01em;
+    }
+
+    .team-badge {
+      align-self: flex-start;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    .team.leader .team-badge {
+      background: #ffd700;
+      color: #232800;
+    }
+
+    .muted {
+      color: rgba(255, 255, 255, 0.68);
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Scoreboard 計分板</h1>
+      <p>
+        Highest score and all team scores. 顯示最高分及所有隊伍分數。
+      </p>
+    </div>
+
+    <div class="actions">
+      <button id="fullscreenBtn" type="button">
+        Fullscreen 全螢幕
+      </button>
+
+      <a href="index.html">
+        Home 首頁
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="leader-card">
+      <div class="leader-label">
+        Highest Score 最高分
+      </div>
+
+      <div id="leaderName" class="leader-name">
+        Waiting... 等待資料...
+      </div>
+
+      <div id="leaderScore" class="leader-score">
+        --
+      </div>
+    </section>
+
+    <section id="teamsGrid" class="grid"></section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ============================================================
+    // Replace this with your Firebase config
+    // 替換為你的 Firebase 設定
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+    const configRef = db.ref("config");
+    const teamsRef = db.ref("teams");
+
+    let configData = {};
+    let teamsData = {};
+
+    function padTeam(index) {
+      return "team_" + String(index).padStart(2, "0");
+    }
+
+    function toNumber(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+        return map[char];
+      });
+    }
+
+    function formatScore(value) {
+      const n = toNumber(value, 0);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    configRef.on("value", function (snapshot) {
+      configData = snapshot.val() || {};
+      render();
+    });
+
+    teamsRef.on("value", function (snapshot) {
+      teamsData = snapshot.val() || {};
+      render();
+    });
+
+    function getDisplayedTeams() {
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (count > 0) {
+        const result = [];
+
+        for (let i = 1; i <= count; i++) {
+          const teamId = padTeam(i);
+          const team = teamsData[teamId];
+
+          if (team) {
+            result.push({
+              id: teamId,
+              index: i,
+              name: team.name,
+              score: team.score
+            });
+          }
+        }
+
+        return result;
+      }
+
+      return Object.keys(teamsData)
+        .sort()
+        .map(function (teamId, index) {
+          return {
+            id: teamId,
+            index: index + 1,
+            name: teamsData[teamId].name,
+            score: teamsData[teamId].score
+          };
+        });
+    }
+
+    function render() {
+      const leaderName = document.getElementById("leaderName");
+      const leaderScore = document.getElementById("leaderScore");
+      const teamsGrid = document.getElementById("teamsGrid");
+
+      const teams = getDisplayedTeams();
+
+      if (!teams.length) {
+        leaderName.textContent = "Waiting... 等待資料...";
+        leaderScore.textContent = "--";
+
+        teamsGrid.innerHTML = `
+          <p class="muted">
+            No teams yet. Please configure teams on the Admin page.<br>
+            尚未有隊伍，請到管理頁面設定。
+          </p>
+        `;
+
+        return;
+      }
+
+      const scores = teams.map(function (team) {
+        return toNumber(team.score, 0);
+      });
+
+      const maxScore = Math.max.apply(null, scores);
+
+      const leaders = teams.filter(function (team) {
+        return toNumber(team.score, 0) === maxScore;
+      });
+
+      const leaderNames = leaders.map(function (team) {
+        return team.name || team.id;
+      });
+
+      leaderName.textContent = leaderNames.join(" / ");
+      leaderScore.textContent = formatScore(maxScore);
+
+      teamsGrid.innerHTML = teams
+        .map(function (team) {
+          const score = toNumber(team.score, 0);
+          const isLeader = score === maxScore;
+
+          return `
+            <article class="team ${isLeader ? "leader" : ""}">
+              <div>
+                <div class="team-badge">
+                  ${isLeader ? "Highest 最高分" : "Team 隊伍 " + team.index}
+                </div>
+              </div>
+
+              <div class="team-name">
+                ${escapeHtml(team.name || team.id)}
+              </div>
+
+              <div class="team-score">
+                ${formatScore(score)}
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    document.getElementById("fullscreenBtn").addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
