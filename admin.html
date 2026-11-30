@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Score System 計分系統</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Arial, "Noto Sans TC", sans-serif;
+      background: #f3f6fb;
+      color: #182438;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(24, 36, 56, 0.08);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .topbar .links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .topbar a,
+    .topbar button {
+      text-decoration: none;
+      color: #182438;
+      background: #eef3ff;
+      border: 1px solid #d7e0ff;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    main {
+      width: min(1280px, calc(100% - 32px));
+      margin: 24px auto 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(24, 36, 56, 0.07);
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(24, 36, 56, 0.06);
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 1.2rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      color: #51607b;
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      min-width: 90px;
+      padding: 10px 12px;
+      border: 1px solid #ccd7ea;
+      border-radius: 12px;
+      font-size: 0.98rem;
+      background: #fbfdff;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #e9edf6;
+      color: #182438;
+    }
+
+    button.primary {
+      background: #3e6bff;
+      color: #fff;
+    }
+
+    button.danger {
+      background: #dc3545;
+      color: #fff;
+    }
+
+    button.mini {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid #e4e9f2;
+      border-radius: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #e7edf5;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fbff;
+      color: #40506b;
+      font-size: 0.94rem;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .muted {
+      color: #6c7890;
+    }
+
+    .scoring-area {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .team-card {
+      border: 1px solid #e3e9f2;
+      background: linear-gradient(180deg, #ffffff, #f9fbff);
+      border-radius: 22px;
+      padding: 16px;
+    }
+
+    .team-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .team-card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      word-break: auto-phrase;
+    }
+
+    .score-value {
+      min-width: 74px;
+      text-align: center;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #182438;
+      color: #ffffff;
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .score-btn {
+      padding: 14px 10px;
+      font-size: 1.05rem;
+      border-radius: 14px;
+      background: #0f8a5f;
+      color: #ffffff;
+    }
+
+    .score-btn:disabled {
+      background: #b8c2d3;
+      cursor: not-allowed;
+    }
+
+    .small-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .notice {
+      margin-top: 12px;
+      color: #5b6880;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Score Admin 計分管理</h1>
+
+    <div class="links">
+      <a href="index.html">Home 首頁</a>
+      <a href="display.html" target="_blank">Display 顯示頁面</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Team Setup 隊伍設定</h2>
+
+      <div class="toolbar">
+        <div class="field">
+          <label for="teamCountInput">Amount of teams 隊伍數量</label>
+          <input id="teamCountInput" type="number" min="1" max="50" step="1" value="2" />
+        </div>
+
+        <button id="saveTeamCountBtn" class="primary">
+          Apply Team Count 套用隊伍數量
+        </button>
+
+        <button id="refreshSettingsBtn">
+          Refresh Settings 重新載入設定
+        </button>
+
+        <button id="saveSettingsBtn" class="primary">
+          Save Settings 儲存設定
+        </button>
+
+        <button id="resetScoresBtn" class="danger">
+          Reset All Scores 重設所有分數
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Team Name 隊伍名稱</th>
+              <th>Button Amount 按鈕數量</th>
+              <th>Mark per Button 每次加分</th>
+              <th>Current Score 目前分數</th>
+              <th>Action 操作</th>
+            </tr>
+          </thead>
+          <tbody id="settingsBody">
+            <tr>
+              <td colspan="6">
+                Loading... 載入中...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="notice">
+        Button Amount means how many scoring buttons are shown for that team/group.<br>
+        Mark per Button means how many marks are added when one button is pressed.<br><br>
+        「按鈕數量」代表該隊伍／組別會顯示多少個加分按鈕。<br>
+        「每次加分」代表每按一次按鈕會加多少分。
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Scoring Buttons 加分按鈕</h2>
+      <div id="scoringArea" class="scoring-area"></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // ============================================================
+    // Replace this with your Firebase config
+    // 替換為你的 Firebase 設定
+    // ============================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT",
+      storageBucket: "YOUR_PROJECT.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+
+    const db = firebase.database();
+    const configRef = db.ref("config");
+    const teamsRef = db.ref("teams");
+
+    const teamCountInput = document.getElementById("teamCountInput");
+
+    let configData = {};
+    let teamsData = {};
+    let settingsRendered = false;
+    let currentCount = -1;
+
+    function padTeam(index) {
+      return "team_" + String(index).padStart(2, "0");
+    }
+
+    function toNumber(value, fallback = 0) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;"
+        };
+        return map[char];
+      });
+    }
+
+    function formatScore(value) {
+      const n = toNumber(value, 0);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    function formatMark(value) {
+      const n = toNumber(value, 0);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    async function ensureTeams(count) {
+      if (!count || count <= 0) {
+        return null;
+      }
+
+      const snapshot = await teamsRef.once("value");
+      const existingTeams = snapshot.val() || {};
+      const updates = {};
+
+      for (let i = 1; i <= count; i++) {
+        const teamId = padTeam(i);
+
+        if (!existingTeams[teamId]) {
+          updates[teamId] = {
+            name: "Team " + i + " 隊伍 " + i,
+            buttonCount: 1,
+            mark: 1,
+            score: 0
+          };
+        }
+      }
+
+      if (Object.keys(updates).length > 0) {
+        await teamsRef.update(updates);
+        return Object.assign({}, existingTeams, updates);
+      }
+
+      return existingTeams;
+    }
+
+    configRef.on("value", async function (snapshot) {
+      configData = snapshot.val() || {};
+
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (document.activeElement !== teamCountInput) {
+        teamCountInput.value = count > 0 ? count : 2;
+      }
+
+      if (count !== currentCount) {
+        currentCount = count;
+        settingsRendered = false;
+      }
+
+      if (count > 0) {
+        const latestTeams = await ensureTeams(count);
+        if (latestTeams) {
+          teamsData = latestTeams;
+        }
+      }
+
+      if (!settingsRendered) {
+        renderSettings();
+      }
+
+      renderScoring();
+    });
+
+    teamsRef.on("value", function (snapshot) {
+      teamsData = snapshot.val() || {};
+
+      if (!settingsRendered) {
+        renderSettings();
+      }
+
+      updateSettingsScores();
+      renderScoring();
+    });
+
+    function renderSettings() {
+      const tbody = document.getElementById("settingsBody");
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (!count) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              Set team count and click "Apply Team Count".<br>
+              請設定隊伍數量，然後按「套用隊伍數量」。
+            </td>
+          </tr>
+        `;
+        settingsRendered = true;
+        return;
+      }
+
+      let html = "";
+
+      for (let i = 1; i <= count; i++) {
+        const teamId = padTeam(i);
+        const team = teamsData[teamId] || {};
+
+        const name = team.name ?? ("Team " + i + " 隊伍 " + i);
+        const buttonCount = Math.floor(toNumber(team.buttonCount, 1));
+        const mark = toNumber(team.mark, 1);
+        const score = toNumber(team.score, 0);
+
+        html += `
+          <tr class="team-setting-row" data-team-id="${teamId}" data-index="${i}">
+            <td>${i}</td>
+            <td>
+              <input
+                class="team-name"
+                type="text"
+                value="${escapeHtml(name)}"
+                placeholder="Team ${i} 隊伍 ${i}"
+              />
+            </td>
+            <td>
+              <input
+                class="team-buttons"
+                type="number"
+                min="0"
+                max="20"
+                step="1"
+                value="${buttonCount}"
+              />
+            </td>
+            <td>
+              <input
+                class="team-mark"
+                type="number"
+                step="any"
+                value="${mark}"
+              />
+            </td>
+            <td>
+              <span class="setting-score" data-team-id="${teamId}">
+                ${formatScore(score)}
+              </span>
+            </td>
+            <td>
+              <button
+                type="button"
+                class="mini danger reset-team-score"
+                data-team-id="${teamId}"
+              >
+                Reset 重設
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = html;
+      settingsRendered = true;
+    }
+
+    function updateSettingsScores() {
+      document.querySelectorAll(".setting-score").forEach(function (el) {
+        const teamId = el.dataset.teamId;
+        const team = teamsData[teamId] || {};
+        el.textContent = formatScore(team.score);
+      });
+    }
+
+    function renderScoring() {
+      const area = document.getElementById("scoringArea");
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (!count) {
+        area.innerHTML = `
+          <p class="muted">
+            No teams yet. Please apply team count first.<br>
+            尚未有隊伍，請先套用隊伍數量。
+          </p>
+        `;
+        return;
+      }
+
+      let html = "";
+
+      for (let i = 1; i <= count; i++) {
+        const teamId = padTeam(i);
+        const team = teamsData[teamId] || {};
+
+        const name = team.name ?? ("Team " + i + " 隊伍 " + i);
+        const score = toNumber(team.score, 0);
+        const buttonCount = Math.floor(toNumber(team.buttonCount, 0));
+        const mark = toNumber(team.mark, 0);
+
+        let buttonsHtml = "";
+
+        for (let b = 1; b <= buttonCount; b++) {
+          const markLabel = mark >= 0 ? "+" + formatMark(mark) : formatMark(mark);
+
+          buttonsHtml += `
+            <button
+              type="button"
+              class="score-btn"
+              data-team-id="${teamId}"
+              data-mark="${mark}"
+              ${mark === 0 ? "disabled" : ""}
+            >
+              ${markLabel}
+            </button>
+          `;
+        }
+
+        if (!buttonsHtml) {
+          buttonsHtml = `
+            <span class="muted">
+              No buttons. 沒有按鈕。
+            </span>
+          `;
+        }
+
+        const undoLabel = mark >= 0
+          ? "-" + formatMark(Math.abs(mark))
+          : "+" + formatMark(Math.abs(mark));
+
+        html += `
+          <article class="team-card">
+            <div class="team-card-top">
+              <h3>${escapeHtml(name)}</h3>
+              <div class="score-value">${formatScore(score)}</div>
+            </div>
+
+            <div class="button-row">
+              ${buttonsHtml}
+            </div>
+
+            <div class="small-actions">
+              <button
+                type="button"
+                class="mini minus-btn"
+                data-team-id="${teamId}"
+                data-mark="${mark}"
+                ${mark === 0 ? "disabled" : ""}
+              >
+                Undo 復原 ${undoLabel}
+              </button>
+
+              <button
+                type="button"
+                class="mini danger reset-team-score"
+                data-team-id="${teamId}"
+              >
+                Reset 重設
+              </button>
+            </div>
+          </article>
+        `;
+      }
+
+      area.innerHTML = html;
+    }
+
+    function changeScore(teamId, delta) {
+      if (!teamId) return;
+
+      const value = toNumber(delta, 0);
+      if (value === 0) return;
+
+      db.ref("teams/" + teamId + "/score").transaction(function (currentScore) {
+        return toNumber(currentScore, 0) + value;
+      });
+    }
+
+    function resetTeamScore(teamId) {
+      if (!teamId) return;
+      db.ref("teams/" + teamId + "/score").set(0);
+    }
+
+    document.getElementById("saveTeamCountBtn").addEventListener("click", async function () {
+      const count = Math.floor(toNumber(teamCountInput.value, 0));
+
+      if (count < 1 || count > 50) {
+        alert("Please enter a team count from 1 to 50. 請輸入 1 至 50 的隊伍數量。");
+        return;
+      }
+
+      await configRef.update({
+        teamCount: count
+      });
+
+      currentCount = count;
+      settingsRendered = false;
+
+      const latestTeams = await ensureTeams(count);
+      if (latestTeams) {
+        teamsData = latestTeams;
+      }
+
+      renderSettings();
+      renderScoring();
+    });
+
+    document.getElementById("refreshSettingsBtn").addEventListener("click", function () {
+      settingsRendered = false;
+      renderSettings();
+    });
+
+    document.getElementById("saveSettingsBtn").addEventListener("click", async function () {
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (count < 1) {
+        alert("Please apply team count first. 請先套用隊伍數量。");
+        return;
+      }
+
+      const rows = document.querySelectorAll(".team-setting-row");
+
+      if (!rows.length) {
+        alert("No team rows found. 找不到隊伍設定列。");
+        return;
+      }
+
+      const updates = {};
+
+      rows.forEach(function (row) {
+        const teamId = row.dataset.teamId;
+        const index = row.dataset.index;
+
+        const nameInput = row.querySelector(".team-name");
+        const buttonInput = row.querySelector(".team-buttons");
+        const markInput = row.querySelector(".team-mark");
+
+        const name = nameInput.value.trim() || ("Team " + index + " 隊伍 " + index);
+        const buttonCount = Math.floor(toNumber(buttonInput.value, 0));
+        const mark = toNumber(markInput.value, 0);
+
+        updates["teams/" + teamId + "/name"] = name;
+        updates["teams/" + teamId + "/buttonCount"] = buttonCount;
+        updates["teams/" + teamId + "/mark"] = mark;
+
+        if (!teamsData[teamId]) {
+          updates["teams/" + teamId + "/score"] = 0;
+        }
+      });
+
+      await db.ref().update(updates);
+
+      alert("Saved. 已儲存。");
+    });
+
+    document.getElementById("resetScoresBtn").addEventListener("click", async function () {
+      const count = Math.floor(toNumber(configData.teamCount, 0));
+
+      if (count < 1) {
+        alert("Please apply team count first. 請先套用隊伍數量。");
+        return;
+      }
+
+      const confirmed = confirm(
+        "Reset all scores to 0?\n確定要重設所有分數為 0 嗎？"
+      );
+
+      if (!confirmed) return;
+
+      const updates = {};
+
+      for (let i = 1; i <= count; i++) {
+        updates["teams/" + padTeam(i) + "/score"] = 0;
+      }
+
+      await db.ref().update(updates);
+    });
+
+    document.addEventListener("click", function (event) {
+      const button = event.target.closest("button");
+      if (!button) return;
+
+      const teamId = button.dataset.teamId;
+
+      if (button.classList.contains("score-btn")) {
+        changeScore(teamId, button.dataset.mark);
+      }
+
+      if (button.classList.contains("minus-btn")) {
+        changeScore(teamId, -toNumber(button.dataset.mark, 0));
+      }
+
+      if (button.classList.contains("reset-team-score")) {
+        resetTeamScore(teamId);
+      }
+    });
+  </script>
+</body>
+</html>
